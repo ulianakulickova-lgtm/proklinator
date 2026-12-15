@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проклинатор</title>
+<meta name="claude:search" content="Шуточное веб-приложение «Проклинатор» в тёмной готической эстетике: ночное небо, луна, мёртвое дерево, рваные края бумаги. Выбираешь проклятия из каталога — от мелких пакостей до злых — или пишешь своё, вписываешь имя, фамилию и причину, задаёшь силу свечами и срок, запускаешь анимированный ритуал с кругом и вороном и получаешь свиток «порча отправлена». Есть архив проклятий с возможностью снять порчу. Похоже на генератор шуточных проклятий или хеллоуин-сайт.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#09070e;--bg2:#120d1c;--vio:#231840;--lil:#b8a1ff;--teal:#0c2326;--ink:#ece5d8;--mut:#a59cb5;--amber:#f4b860;--wax:#e0566e;--paper:#e8dfca;--line:rgba(236,229,216,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;text-transform:uppercase;line-height:.98;letter-spacing:-.02em;margin:0}
+h2{font-size:clamp(34px,5.2vw,60px)}
+.eye{font-style:italic;font-weight:300;color:var(--lil);font-size:15px;margin:0 0 14px}
+.band{position:relative;padding-block:clamp(56px,7vw,110px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lil);outline-offset:3px}
+.btn{min-height:48px;padding:12px 24px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:15px;transition:background .25s,border-color .25s,transform .25s}
+.btn:hover{border-color:var(--lil);background:rgba(184,161,255,.08)}
+.btn.main{background:var(--lil);color:#150e24;border-color:var(--lil)}.btn.main:hover{background:#cfc0ff}
+.tear{position:absolute;left:0;width:100%;height:clamp(16px,2.6vw,38px);display:block;z-index:3}
+.tear.b{bottom:-1px}.tear.t{top:-1px;transform:scaleY(-1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="tear" viewBox="0 0 1440 40" preserveAspectRatio="none"><path d="M0 40V22L48 16 90 26 140 12 188 24 232 14 290 28 336 18 380 30 430 16 478 24 530 10 580 22 630 18 680 30 726 14 776 24 830 12 878 26 930 18 980 28 1030 14 1082 24 1130 16 1180 28 1230 12 1282 22 1330 18 1384 28 1440 16V40Z"/></symbol></svg>
+
+<style>
+nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px);background:rgba(9,7,14,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font-weight:900;text-transform:uppercase;font-size:18px;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:10px}
+.logo i{width:9px;height:9px;border-radius:50%;background:var(--lil);box-shadow:0 0 14px var(--lil)}
+nav ul{display:flex;list-style:none;margin:0;padding:0}
+nav a.l{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--mut);text-decoration:none;font-style:italic;font-size:15px}
+nav a.l:hover{color:var(--ink)}
+.cnt{font-size:12px;font-weight:800;font-style:normal;color:#150e24;background:var(--lil);border-radius:999px;padding:1px 7px;margin-left:6px}
+.nr{display:flex;align-items:center;gap:6px}
+.snd{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:13px;font-style:italic;color:var(--mut);white-space:nowrap;transition:.25s}
+.snd:hover{border-color:var(--amber);color:var(--ink)}
+.snd[aria-pressed=true]{color:#150e24;background:var(--amber);border-color:var(--amber);font-style:normal;font-weight:700}
+@media(max-width:560px){nav a.l{padding:0 7px;font-size:14px}.logo{font-size:15px}.snd{padding:0 10px}}
+@media(max-width:430px){.logo span{display:none}}
+</style>
+<nav><a class="logo" href="#top"><i></i><span>Проклинатор</span></a><div class="nr"><ul><li><a class="l" href="#catalog">каталог</a></li><li><a class="l" href="#ritual">ритуал<span class="cnt" id="navCnt">0</span></a></li><li><a class="l" href="#archive">архив</a></li></ul><button class="snd" type="button" id="snd" aria-pressed="false">♪ звук</button></div></nav>
+
+<style>
+.hero{position:relative;min-height:min(90vh,780px);display:grid;place-items:center;text-align:center;overflow:hidden;background:#140c26}
+.hero svg.sky,.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero canvas{pointer-events:none;z-index:1}
+.hero .in{position:relative;z-index:2;padding:72px 16px 150px;max-width:1000px}
+.hero h1{font-size:clamp(44px,8.6vw,118px);line-height:.9;text-shadow:0 6px 40px rgba(0,0,0,.45)}
+.hero .sub{max-width:520px;margin:24px auto 32px;color:#ddd3ea;font-size:17px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero .tear{fill:var(--bg)}
+.web{position:absolute;top:0;right:0;width:clamp(170px,26vw,360px);z-index:1;opacity:.5;pointer-events:none}
+.win{animation:win 4s ease-in-out infinite alternate}.win:nth-of-type(2n){animation-delay:-2.2s}
+@keyframes win{50%{opacity:.6}}
+.tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{to{opacity:.15}}
+.flock{animation:flock 38s linear infinite}@keyframes flock{from{transform:translate(-200px,0)}to{transform:translate(1700px,-90px)}}
+.fog{animation:fog 22s ease-in-out infinite alternate}@keyframes fog{to{transform:translateX(160px)}}
+</style>
+<header class="hero">
+<svg class="sky" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0720"/><stop offset=".75" stop-color="#3a2568"/><stop offset="1" stop-color="#4b3479"/></linearGradient>
+<radialGradient id="mg"><stop offset="0" stop-color="#d9cbff" stop-opacity=".35"/><stop offset="1" stop-color="#d9cbff" stop-opacity="0"/></radialGradient>
+<radialGradient id="wg"><stop offset="0" stop-color="#f4b860" stop-opacity=".5"/><stop offset="1" stop-color="#f4b860" stop-opacity="0"/></radialGradient>
+<path id="rv" d="M0 0c6-7 15-9 21-6l7-4 2 4-4 3c5 6 3 15-6 19l4 10-3 1-5-9c-7 1-13-2-16-9z"/>
+</defs>
+<rect width="1440" height="800" fill="url(#sk)"/>
+<g id="stars"></g>
+<circle cx="1030" cy="190" r="230" fill="url(#mg)"/>
+<circle cx="1030" cy="190" r="68" fill="#efe6d2"/>
+<circle cx="1052" cy="176" r="62" fill="#e3d7bd" opacity=".35"/>
+<g class="flock" fill="none" stroke="#0b0814" stroke-width="3" stroke-linecap="round"><path d="M0 200q9-8 18 0q9-8 18 0"/><path d="M50 180q7-6 14 0q7-6 14 0"/><path d="M30 235q6-5 12 0q6-5 12 0"/></g>
+<path d="M0 630C200 585 380 615 560 596S900 556 1100 598 1360 588 1440 606V800H0Z" fill="#2c1e4e"/>
+<ellipse class="fog" cx="620" cy="650" rx="560" ry="40" fill="#b8a1ff" opacity=".07"/>
+<path d="M0 694C240 656 420 686 640 666S1000 646 1200 676 1380 666 1440 686V800H0Z" fill="#1b1331"/>
+<circle cx="1168" cy="612" r="120" fill="url(#wg)"/>
+<g fill="#0b0814">
+<path d="M1070 800V470L1090 372 1110 470V800Z"/>
+<path d="M1105 800V560L1172 498 1240 560V800Z"/>
+<path d="M1232 800V606H1384V800Z"/>
+<path d="M1222 610 1306 548 1394 610Z"/>
+</g>
+<g fill="#f4b860"><path class="win" d="M1156 640v-34a12 12 0 0 1 24 0v34Z"/><rect class="win" x="1270" y="642" width="20" height="30" rx="2"/><rect class="win" x="1324" y="642" width="20" height="30" rx="2"/><rect class="win" x="1084" y="500" width="12" height="22" rx="6"/></g>
+<path d="M0 760C300 722 600 748 900 732S1300 722 1440 742V800H0Z" fill="#0b0814"/>
+<g id="fence" fill="#0b0814"></g>
+<g stroke="#0b0814" stroke-linecap="round" fill="none">
+<path d="M190 800C200 700 175 620 205 540" stroke-width="34"/><path d="M205 545C230 480 220 430 260 380" stroke-width="18"/><path d="M200 560C150 520 110 520 60 470" stroke-width="14"/><path d="M260 380C300 340 340 335 400 300" stroke-width="9"/><path d="M258 385C250 330 270 290 250 230" stroke-width="8"/><path d="M60 470C40 440 10 430-20 420" stroke-width="7"/><path d="M120 510C110 470 125 440 100 400" stroke-width="6"/><path d="M400 300C430 290 450 260 480 255" stroke-width="5"/><path d="M330 330C340 300 330 280 350 250" stroke-width="4"/><path d="M250 230C240 200 255 180 245 150" stroke-width="4"/><path d="M100 400C90 380 95 360 80 340" stroke-width="3"/><path d="M450 268C470 240 465 225 490 210" stroke-width="3"/><path d="M480 255C510 262 530 250 560 252" stroke-width="3"/><path d="M35 450C30 420 40 400 28 380" stroke-width="3"/>
+</g>
+<g fill="#0b0814"><use href="#rv" transform="translate(372 276)"/><use href="#rv" transform="translate(300 316) scale(-.8 .8)"/></g>
+</svg>
+<canvas id="emb" aria-hidden="true"></canvas>
+<svg class="web" id="web" viewBox="0 0 300 300" aria-hidden="true"></svg>
+<div class="in">
+<p class="eye" id="whisper">добро пожаловать во тьму</p>
+<h1>Я не злюсь. Я проклинаю.</h1>
+<p class="sub">Раз ты здесь — значит, кто-то заслужил. Впиши имя, причину и выбери, чем ему аукнется. Остальное — моя работа.</p>
+<div class="cta"><a class="btn main" href="#catalog" style="text-decoration:none;display:inline-flex;align-items:center">Начать ритуал</a><a class="btn" href="#archive" style="text-decoration:none;display:inline-flex;align-items:center;color:var(--ink)">Открыть архив</a></div>
+</div>
+<svg class="tear b"><use href="#tear"/></svg>
+</header>
+
+<style>
+.stats{padding-block:36px 52px}
+.sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;text-align:center}
+.sg b{display:block;font-size:clamp(32px,4.4vw,52px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.sg span{font-style:italic;color:var(--mut);font-size:14px}
+.note{font-size:13px;color:var(--mut);text-align:center;margin:22px 0 0;opacity:.75}
+@media(max-width:700px){.sg{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}}
+</style>
+<section class="band stats" aria-label="Статистика салона">
+<div class="wrap sg">
+<div><b id="s1">0</b><span>проклятий отправлено</span></div>
+<div><b id="s2">0</b><span>носков потеряно по одному</span></div>
+<div><b id="s3">0</b><span>чашек чая остыло</span></div>
+<div><b id="s4">0</b><span>воронов сейчас в пути</span></div>
+</div>
+<p class="note">Цифры салона шуточные, но растут с каждым твоим ритуалом.</p>
+</section>
+
+<style>
+.cat{background:var(--bg2)}
+.cat .tear{fill:var(--bg)}
+.head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:36px}
+.lead{color:var(--mut);margin:0;max-width:460px;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:24px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 420px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:500;transition:.2s}
+.chip:hover{border-color:var(--lil)}
+.chip.on,.chip[aria-pressed=true],.chip[aria-checked=true]{background:var(--lil);border-color:var(--lil);color:#150e24;font-weight:700}
+input[type=search],.f input,.f textarea{width:100%;min-height:48px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:16px;transition:border-color .2s,background .2s}
+input:focus,textarea:focus{outline:none;border-color:var(--lil);background:rgba(184,161,255,.07)}
+::placeholder{color:#857b96}
+.bar input{flex:1 1 220px;max-width:320px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{position:relative;display:flex;flex-direction:column;gap:12px;text-align:left;min-height:168px;padding:20px;border-radius:20px;border:1px solid var(--line);background:#17111f;transition:transform .3s cubic-bezier(.2,.9,.3,1.3),border-color .2s,background .3s}
+.card:hover{transform:translateY(-4px) rotate(-.4deg);border-color:rgba(184,161,255,.55)}
+.card .g{font-size:26px;color:var(--lil);line-height:1}
+.card .t{font-weight:600;font-size:16px;line-height:1.35;flex:1}
+.lv{display:flex;align-items:center;gap:4px;font-size:13px;font-style:italic;color:var(--mut)}
+.lv i{width:7px;height:7px;border-radius:50%;border:1px solid var(--mut)}
+.lv[data-l="1"] i:nth-child(-n+1),.lv[data-l="2"] i:nth-child(-n+2),.lv[data-l="3"] i{background:var(--amber);border-color:var(--amber)}
+.lv i:last-of-type{margin-right:6px}
+.seal{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#8e1d33;color:#ffd9df;font-size:16px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 3px 10px rgba(0,0,0,.4);transform:scale(0) rotate(-40deg);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.card.on{background:linear-gradient(160deg,#2b1d4d,#1a1230);border-color:var(--lil)}
+.card.on .seal{transform:scale(1) rotate(0)}
+.card.pop{animation:pop .6s ease}@keyframes pop{30%{transform:scale(1.05)}}
+.own{margin-bottom:28px;padding:22px;border-radius:22px;border:1px dashed rgba(224,86,110,.5);background:rgba(142,29,51,.12)}
+.own label{display:block;font-weight:800;text-transform:uppercase;font-size:18px;margin-bottom:4px}
+.own p{margin:0 0 14px;color:var(--mut);font-size:14px;font-style:italic}
+.ownr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ownr input{flex:1 1 320px;width:auto}
+.ownr .chips{margin:0}
+.own .btn.main{background:var(--wax);border-color:var(--wax);color:#fff}.own .btn.main:hover{background:#ec6f85}
+.cw{position:relative;display:grid}
+.cw .card{border-color:rgba(224,86,110,.45)}
+.del{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.3);font-size:17px;z-index:2}
+.del:hover{border-color:var(--wax);color:var(--wax)}
+.card[data-cat=evil] .g,.card[data-cat=own] .g{color:var(--wax)}
+.whp{transition:opacity .5s}.whp.out{opacity:0}
+.empty{grid-column:1/-1;padding:40px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:20px}
+@media(max-width:760px){.head{grid-template-columns:1fr}}
+</style>
+<section class="band cat" id="catalog">
+<svg class="tear t"><use href="#tear"/></svg>
+<div class="wrap">
+<div class="head"><div><p class="eye">шаг первый · выбери, чем аукнется</p><h2>Каталог несчастий</h2></div><p class="lead">От мелких пакостей до вещей, которые не прощают. Отмечай сколько угодно — всё сложится в один свиток. Не нашла нужное? Напиши своё.</p></div>
+<form class="own" id="own" novalidate>
+<label for="ownT">Своё проклятие</label>
+<p>Каталог — для разминки. Самое точное ты знаешь сама.</p>
+<div class="ownr"><input id="ownT" maxlength="160" autocomplete="off" placeholder="Пусть каждое его «я быстро» длится вечность"><div class="chips" id="ownL" role="radiogroup" aria-label="Сила своего проклятия"></div><button class="btn main" type="submit">В свиток</button></div>
+<em class="err" id="eOwn"></em>
+</form>
+<div class="bar"><div class="tabs" id="tabs"></div><input type="search" id="q" placeholder="Найти пакость…" aria-label="Поиск по проклятиям"><button class="btn" type="button" id="rnd">Удиви меня</button></div>
+<div class="grid" id="grid"></div>
+</div>
+</section>
+
+<style>
+.rit{background:var(--teal);overflow:hidden}
+.rit .tear{fill:var(--bg2)}.rit .tear.b{fill:var(--bg)}
+.rit::before{content:"";position:absolute;right:-120px;top:80px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(184,161,255,.12),transparent 65%);pointer-events:none}
+.rg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:start}
+form h2{margin-bottom:32px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.f{display:block;margin-bottom:20px}
+.f>span{display:block;font-size:14px;font-weight:600;color:#c9c0d6;margin-bottom:8px}
+.f textarea{resize:vertical;min-height:96px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.f>.chips{margin-top:0}
+.chips .chip{font-size:13px;min-height:40px}
+.pk{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 8px 6px 14px;border-radius:999px;background:rgba(184,161,255,.14);border:1px solid rgba(184,161,255,.35);font-size:13px;font-weight:500;animation:in .35s ease}
+.pk button{width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.08);font-size:16px;line-height:1}
+.pk button:hover{background:var(--wax)}
+@keyframes in{from{opacity:0;transform:scale(.8)}}
+.zero{font-size:14px;color:var(--mut);font-style:italic}.zero a{color:var(--lil)}
+.err{display:block;font-style:normal;font-size:13px;color:#ff8fa3;min-height:0;margin-top:6px}
+.err:empty{display:none}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.candles{display:flex;gap:8px}
+.cn{width:56px;height:68px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);display:grid;place-items:center;transition:.2s}
+.cn:hover{border-color:var(--lil)}
+.cn svg{width:22px;height:50px}
+.cn .fl{fill:var(--amber);opacity:0;transform-box:fill-box;transform-origin:50% 100%;transition:opacity .3s}
+.cn.lit .fl{opacity:1;animation:flick .16s ease-in-out infinite alternate}
+.cn.lit{border-color:rgba(244,184,96,.5);background:rgba(244,184,96,.07)}
+@keyframes flick{to{transform:scale(.9,1.1)}}
+.pw{font-size:13px;color:var(--amber);font-style:italic;margin-top:8px}
+.chk{display:flex;align-items:center;gap:12px;min-height:44px;margin:4px 0 24px;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--lil)}
+.big{min-height:60px;padding:16px 36px;font-size:17px;font-weight:800;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(184,161,255,.25)}
+.big:hover{transform:translateY(-2px)}
+.prev{position:sticky;top:96px;filter:drop-shadow(0 24px 40px rgba(0,0,0,.5))}
+.paper{position:relative;background:radial-gradient(circle at 80% 15%,rgba(150,110,60,.18),transparent 40%),radial-gradient(circle at 10% 90%,rgba(120,80,40,.15),transparent 45%),var(--paper);color:#2a2033;padding:44px 34px 56px;transform:rotate(1.2deg);clip-path:polygon(0 2%,6% 0,12% 1.5%,19% .3%,27% 1.8%,35% .5%,44% 1.6%,52% 0,61% 1.4%,70% .2%,78% 1.7%,87% .4%,94% 1.5%,100% .3%,100% 98%,93% 100%,85% 98.4%,76% 99.8%,68% 98.2%,59% 99.6%,50% 98.3%,41% 100%,32% 98.5%,23% 99.7%,15% 98.2%,7% 99.8%,0 98.5%)}
+.paper .pno{font-size:13px;font-style:italic;margin:0 0 14px;color:#6b5d70}
+.paper h3{font-size:clamp(30px,3.6vw,42px);margin-bottom:18px;color:#1d1524}
+.paper p{margin:0 0 12px;font-size:15px}
+.paper .who{font-weight:700;font-size:17px}
+.paper ul{margin:0 0 14px;padding:0;list-style:none}
+.paper li{padding:7px 0 7px 26px;border-bottom:1px dashed rgba(42,32,51,.25);position:relative;font-size:15px;font-weight:500}
+.paper li::before{content:"✦";position:absolute;left:4px;color:#8e1d33}
+.paper .ph{color:#8a7d8c;font-style:italic}
+.paper .sig{font-style:italic;font-size:14px;margin-top:20px}
+.wax{position:absolute;right:26px;bottom:24px;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#c23a52,#7d1428);color:#ffd9df;font-weight:900;font-size:26px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.3);transform:rotate(-12deg)}
+.paper.ink{animation:ink .5s ease}@keyframes ink{40%{filter:brightness(1.06)}}
+@media(max-width:900px){.rg{grid-template-columns:1fr;gap:40px}.prev{position:relative;top:0}}
+@media(max-width:480px){.row2{grid-template-columns:1fr}.paper{padding:40px 22px 56px}}
+</style>
+<section class="band rit" id="ritual">
+<svg class="tear t"><use href="#tear"/></svg>
+<div class="wrap rg">
+<form id="form" novalidate>
+<p class="eye">шаг второй · кого и за что</p>
+<h2>Ах, вот и ты. Кому порчу?</h2>
+<div class="row2">
+<label class="f"><span>Имя</span><input id="fn" autocomplete="off" maxlength="40" placeholder="Например, Аркадий"><em class="err" id="eFn"></em></label>
+<label class="f"><span>Фамилия</span><input id="ln" autocomplete="off" maxlength="40" placeholder="Бездельников"></label>
+</div>
+<label class="f" for="why"><span>Причина проклятия</span><textarea id="why" rows="3" maxlength="200" placeholder="Съел мой йогурт из общего холодильника"></textarea></label>
+<div class="chips" id="whyChips" style="margin:-8px 0 24px"></div>
+<div class="f" id="pickBox"><span>Выбранные проклятия</span><div class="chips" id="picked"></div><em class="err" id="eCur"></em></div>
+<div class="row2">
+<div class="f"><span id="pwL">Сила ритуала</span><div class="candles" id="power" role="radiogroup" aria-labelledby="pwL"></div><div class="pw" id="pwT"></div></div>
+<div class="f"><span id="duL">Срок действия</span><div class="chips" id="dur" role="radiogroup" aria-labelledby="duL"></div></div>
+</div>
+<label class="chk"><input type="checkbox" id="anon">Анонимно — без подписи ведьмы</label>
+<button class="btn main big" type="submit">Наслать порчу</button>
+</form>
+<aside class="prev" aria-label="Предпросмотр свитка">
+<div class="paper" id="paper">
+<p class="pno">свиток № <b id="pNo">0042</b> · <span id="pDate"></span></p>
+<h3 id="pT">Порча</h3>
+<p class="who" id="pWho"></p>
+<p id="pWhy"></p>
+<ul id="pList"></ul>
+<p id="pDur"></p>
+<p class="sig" id="pSig"></p>
+<span class="wax">П</span>
+</div>
+</aside>
+</div>
+<svg class="tear b"><use href="#tear"/></svg>
+</section>
+
+<style>
+.arch .head{margin-bottom:28px}
+.alist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.it{display:grid;grid-template-columns:110px minmax(0,1fr) auto auto;gap:20px;align-items:center;padding:18px 22px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);animation:in .4s ease}
+.it .no{font-weight:900;font-size:22px;line-height:1.1}
+.it .no small{display:block;font-weight:400;font-style:italic;font-size:13px;color:var(--mut)}
+.it b{display:block;font-size:17px}
+.it .w{display:block;color:#cfc6dc;font-size:15px}
+.it .m{display:block;font-size:13px;color:var(--mut);font-style:italic}
+.st{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(244,184,96,.14);color:var(--amber);white-space:nowrap}
+.it.off{opacity:.55}.it.off .st{background:rgba(184,161,255,.12);color:var(--lil)}
+.ac{display:flex;gap:6px}
+.ac button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:13px;font-weight:600}
+.ac button:hover{border-color:var(--lil)}
+.ac .x{width:44px;padding:0;font-size:18px}.ac .x:hover{border-color:var(--wax);color:var(--wax)}
+.sample{border-style:dashed}
+.aft{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:20px}
+.aft p{margin:0;font-size:13px;color:var(--mut)}
+@media(max-width:760px){.it{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}.it .no{grid-column:1/-1;font-size:18px;display:flex;gap:10px;align-items:baseline}.it .no small{display:inline}.ac{grid-column:1/-1}}
+</style>
+<section class="band arch" id="archive">
+<div class="wrap">
+<div class="head"><div><p class="eye">шаг третий · тьма помнит всё</p><h2>Архив проклятий</h2></div><p class="lead">Тут лежит всё, что ты наслала. Передумаешь — сниму одним нажатием. Но я бы не стала. Архив живёт только в этом браузере.</p></div>
+<ul class="alist" id="alist"></ul>
+<div class="aft"><p id="aNote"></p><button class="btn" type="button" id="clr">Очистить архив</button></div>
+</div>
+</section>
+
+<style>
+footer{position:relative;background:#050408;padding:clamp(64px,8vw,120px) max(5vw,16px) 40px;text-align:center;overflow:hidden}
+footer .tear{fill:var(--bg)}
+footer .big2{font-size:clamp(44px,10vw,140px);font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-.03em;color:#1c1530;margin:0 0 28px}
+footer p{color:var(--mut);font-size:14px;margin:6px 0}
+footer em{color:var(--lil)}
+</style>
+<footer>
+<svg class="tear t"><use href="#tear"/></svg>
+<p class="big2">Тьма помнит всё</p>
+<p><em>Проклинатор</em> · работает по ночам и без выходных</p>
+<p>Все совпадения неслучайны. Снимается извинением и шоколадкой — если я в настроении.</p>
+</footer>
+
+<style>
+.pill{position:fixed;left:50%;bottom:20px;z-index:35;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px;border-radius:999px;background:#1d1532;border:1px solid rgba(184,161,255,.45);box-shadow:0 12px 40px rgba(0,0,0,.5);transform:translate(-50%,140%);transition:transform .45s cubic-bezier(.2,1.3,.4,1);white-space:nowrap;font-size:14px;font-weight:600}
+.pill.show{transform:translate(-50%,0)}
+.pill a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--lil);color:#150e24;text-decoration:none;font-weight:800}
+.toast{position:fixed;top:76px;left:50%;z-index:60;transform:translate(-50%,-30px);opacity:0;pointer-events:none;transition:.35s;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:12px 12px 12px 20px;border-radius:16px;background:#1d1532;border:1px solid rgba(184,161,255,.45);box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:14px}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--lil);background:transparent;font-weight:700;font-size:13px;flex:none}
+.toast button:empty{display:none}
+.glowc{position:fixed;left:0;top:0;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,rgba(184,161,255,.07),transparent 65%);pointer-events:none;z-index:50;opacity:0;transition:opacity .4s}
+@media(hover:hover) and (pointer:fine){.glowc{opacity:1}}
+</style>
+<div class="pill" id="pill"><span id="pillT"></span><a href="#ritual">К ритуалу →</a></div>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button type="button" id="toastB"></button></div>
+<div class="glowc" id="glowc" aria-hidden="true"></div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 40%,#1c1233,#050309 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px;overflow-y:auto;text-align:center;animation:fade .4s ease}
+.ov[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.stage{width:min(78vw,440px);transition:width .8s cubic-bezier(.3,1,.4,1),opacity .6s;flex:none}
+.stage svg{width:100%;display:block;overflow:visible}
+.dr{fill:none;stroke:var(--lil);stroke-width:1.4;stroke-dasharray:var(--L);stroke-dashoffset:var(--L);transition:stroke-dashoffset 1.4s ease}
+.d2{transition-delay:.25s}.d3{stroke:var(--amber);transition-delay:.5s}
+.ov.draw .dr{stroke-dashoffset:0}
+.glow{opacity:.25;transition:opacity 1s}.ov.draw .glow{opacity:.7}
+.runes{opacity:0;transition:opacity 1s;transform-origin:0 0}
+.runes text{fill:var(--ink);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+.ov.runes .runes{opacity:.9;animation:spin 16s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cd .fl{fill:var(--amber);opacity:0;transform-box:fill-box;transform-origin:50% 100%;transition:opacity .4s}
+.cd.lit .fl{opacity:1;animation:flick .16s ease-in-out infinite alternate}
+.cd .hl{fill:var(--amber);opacity:0;transition:opacity .4s}.cd.lit .hl{opacity:.18}
+#rav{opacity:0;fill:var(--ink)}
+.ov.fly #rav{animation:fly 1.5s ease-in forwards}
+@keyframes fly{0%{opacity:0;transform:translate(0,10px) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(300px,-320px) scale(1.5)}}
+.ov.fly .glow{animation:pulse .7s ease 2}@keyframes pulse{50%{opacity:1}}
+.phase{min-height:48px;margin:0;font-style:italic;font-weight:400;font-size:18px;color:#ddd3ea;max-width:520px;animation:fade .5s ease}
+.prog{width:min(320px,80vw);height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lil),var(--amber))}
+.skip{font-size:13px;min-height:44px;color:var(--mut)}
+.ov.done .stage{width:min(36vw,150px);opacity:.6}
+.ov.done .phase,.ov.done .prog,.ov.done .skip{display:none}
+.res{max-width:620px;animation:fade .6s ease}
+.res[hidden]{display:none}
+.stamp{display:inline-block;border:3px solid var(--wax);color:var(--wax);font-weight:900;text-transform:uppercase;padding:6px 16px;border-radius:8px;font-size:15px;transform:rotate(-8deg);animation:stamp .55s cubic-bezier(.2,1.6,.4,1) both;margin-bottom:18px}
+@keyframes stamp{from{transform:rotate(-8deg) scale(2.6);opacity:0}}
+.res h3{font-size:clamp(38px,6.4vw,72px);margin:6px 0 16px}
+.res .rt{color:#d6cde3;font-size:17px;margin:0 0 28px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+</style>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovT">
+<div class="stage"><svg viewBox="-215 -215 430 430" aria-hidden="true">
+<defs><radialGradient id="cg"><stop offset="0" stop-color="#b8a1ff" stop-opacity=".35"/><stop offset=".6" stop-color="#f4b860" stop-opacity=".08"/><stop offset="1" stop-color="#f4b860" stop-opacity="0"/></radialGradient><path id="ring" d="M0-150A150 150 0 1 1 0 150A150 150 0 1 1 0-150"/></defs>
+<circle class="glow" r="210" fill="url(#cg)"/>
+<circle class="dr d1" r="166"/><circle class="dr d2" r="134"/><polygon class="dr d3" id="star" points="0,0"/>
+<g class="runes"><text><textPath href="#ring" id="ringTxt"> </textPath></text></g>
+<g id="cands"></g>
+<path id="rav" d="M-30 0C-20-18-8-20 0-6 8-20 20-18 30 0 20-8 10-6 2 2L6 10 0 7-6 10-2 2C-10-6-20-8-30 0Z"/>
+</svg></div>
+<p class="phase" id="phase"></p>
+<div class="prog"><i id="progI"></i></div>
+<button class="btn skip" type="button" id="skip">Пропустить ритуал</button>
+<div class="res" id="res" hidden>
+<div class="stamp">Доставлено вороном</div>
+<p class="eye" id="resNo"></p>
+<h3 id="ovT" tabindex="-1">Порча отправлена</h3>
+<p class="rt" id="resT"></p>
+<div class="acts"><button class="btn main" type="button" id="again">Наслать ещё</button><button class="btn" type="button" id="dl" hidden>Скачать свиток</button><button class="btn" type="button" id="copy">Скопировать свиток</button><button class="btn" type="button" id="lift">Пожалеть и снять</button><button class="btn" type="button" id="cls">Закрыть</button></div>
+</div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* sound: off until the visitor turns it on */
+let AC=null,amb=null,snd=false;
+const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
+function tone(f,d,type,v,when){if(!snd)return;try{const a=ac(),t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function noiseBuf(a,sec){const b=a.createBuffer(1,Math.floor(a.sampleRate*sec),a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;return b}
+function noise(d,v,fq,q){if(!snd)return;try{const a=ac(),t=a.currentTime,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf(a,d);f.type='bandpass';f.frequency.setValueAtTime(fq,t);f.Q.value=q||1;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t);return f}catch(e){}}
+const PENTA=[523,587,659,784,880,1047];
+function chime(){const f=PENTA[Math.floor(Math.random()*PENTA.length)];tone(f,.9,'sine',.07);tone(f*2,.6,'sine',.02,.02)}
+function drop(){tone(196,.35,'triangle',.06)}
+function crackle(){noise(.3,.09,1800,2);tone(1400,.12,'sine',.015)}
+function hum(){tone(73,2.2,'triangle',.12);tone(110,2.2,'sine',.05,.1)}
+function whoosh(){const f=noise(1.3,.16,300,.8);try{f&&f.frequency.exponentialRampToValueAtTime(2400,ac().currentTime+1.1)}catch(e){}}
+function bell(){tone(80,.35,'sine',.35);[392,587,784].forEach((f,i)=>tone(f,3,'sine',.09/(i+1),.08))}
+function ambient(on){try{const a=ac();if(on&&!amb){const g=a.createGain();g.gain.setValueAtTime(0,a.currentTime);g.gain.linearRampToValueAtTime(.07,a.currentTime+2.5);const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=240;const o=[55,55.7,82.4].map(f=>{const x=a.createOscillator();x.type='sawtooth';x.frequency.value=f;x.connect(lp);x.start();return x});
+const w=a.createBufferSource();w.buffer=noiseBuf(a,3);w.loop=true;const wf=a.createBiquadFilter();wf.type='lowpass';wf.frequency.value=500;const wg=a.createGain();wg.gain.value=.5;const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=.07;lg.gain.value=320;lfo.connect(lg).connect(wf.frequency);w.connect(wf).connect(wg).connect(g);w.start();lfo.start();
+lp.connect(g).connect(a.destination);amb={g,src:[...o,w,lfo]}}else if(!on&&amb){const m=amb;amb=null;m.g.gain.linearRampToValueAtTime(0,a.currentTime+.8);setTimeout(()=>m.src.forEach(x=>{try{x.stop()}catch(e){}}),900)}}catch(e){}}
+
+const SASS=['Можешь не благодарить.','Почувствует. Не сразу, но почувствует.','Карма — это я.','Записала. Запомнила.','Ничего личного. Хотя нет, всё личное.','Тьма приняла заказ без вопросов.'];
+function type(el,txt){clearInterval(el._t);if(reduce){el.textContent=txt;return}el.textContent='';let i=0;el._t=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(el._t)},16)}
+
+const CATS=[['all','Все'],['evil','Злые'],['own','Мои'],['home','Бытовые'],['tech','Цифровые'],['work','Офисные'],['road','Дорожные'],['tiny','Пакости']];
+const G={home:'☾',tech:'◈',work:'✎',road:'⟡',tiny:'✶',evil:'✠',own:'†'};
+const LV=['','сглаз','порча','проклятие'];
+const C=[
+['home',1,'Пусть носки теряются строго по одному'],
+['home',2,'Пусть чай остывает ровно к первому глотку'],
+['home',2,'Пусть пакет рвётся у самого подъезда'],
+['home',3,'Пусть деталька лего всегда находит босую пятку'],
+['home',1,'Пусть зубная паста кончается внезапно и утром'],
+['home',1,'Пусть подушка будет тёплой с обеих сторон'],
+['tech',2,'Пусть телефон садится до 1% в самый важный момент'],
+['tech',2,'Пусть Wi-Fi ловит только в углу балкона'],
+['tech',1,'Пусть автозамена правит каждое второе слово'],
+['tech',3,'Пусть обновление прилетает за минуту до дедлайна'],
+['tech',1,'Пусть один наушник всегда разряжен'],
+['tech',2,'Пусть каждое видео начинается с рекламы без кнопки «пропустить»'],
+['work',2,'Пусть принтер зажёвывает именно этот документ'],
+['work',1,'Пусть каждый созвон начинается с «вы меня слышите?»'],
+['work',3,'Пусть Excel ругается на формулу и не объясняет почему'],
+['work',2,'Пусть «быстрый вопрос» длится сорок минут'],
+['work',1,'Пусть кофемашина просит очистки при каждом подходе'],
+['work',3,'Пусть дедлайн переносится — но на раньше'],
+['road',2,'Пусть автобус уходит прямо перед носом'],
+['road',1,'Пусть турникет мигает красным с первой попытки'],
+['road',2,'Пусть все самокаты рядом заряжены на 2%'],
+['road',1,'Пусть шнурки развязываются на каждом переходе'],
+['tiny',1,'Пусть на всех общих фото глаза закрыты'],
+['tiny',2,'Пусть песня из рекламы застрянет в голове на неделю'],
+['tiny',1,'Пусть в пачке чипсов будет больше воздуха, чем обычно'],
+['tiny',3,'Пусть все спойлеры находят первыми именно его'],
+['evil',3,'Пусть бывшие лайкают его сторис, но никогда не пишут'],
+['evil',3,'Пусть зарплата приходит в пятницу в 23:59'],
+['evil',2,'Пусть каждое свидание превращается в лекцию про крипту'],
+['evil',3,'Пусть на все отклики отвечают «мы вам перезвоним»'],
+['evil',2,'Пусть его шутки в общем чате читают и молча листают дальше'],
+['evil',3,'Пусть автосохранение отключится за час до сдачи'],
+['evil',2,'Пусть он наступит в лужу в новых белых кроссовках'],
+['evil',3,'Пусть «печатает…» висит вечно, а сообщение так и не приходит'],
+['evil',2,'Пусть любимое кафе закроется «на ремонт» навсегда'],
+['evil',3,'Пусть в каждом споре он вспоминает лучший аргумент через три часа']
+].map((c,i)=>({id:'c'+i,cat:c[0],lvl:c[1],t:c[2]}));
+let OWN=ls.get('proklinator.own',[]).filter(c=>c&&c.id&&c.t);
+let BY={};const rebuild=()=>{BY=Object.fromEntries([...OWN,...C].map(c=>[c.id,c]))};rebuild();
+const ALL=()=>[...OWN,...C.filter(c=>c.cat==='evil'),...C.filter(c=>c.cat!=='evil')];
+const WHY=['не ответил(а) на сообщение','съел(а) мой йогурт','спойлерит сериалы','опоздал(а) на 40 минут','поставил(а) созвон на 9:00','просто бесит'];
+const DUR=[['fri','до пятницы'],['week','на неделю'],['sorry','до первого извинения'],['forever','навсегда (ну почти)']];
+const DURT=Object.fromEntries(DUR);
+const PW=['','одна свеча — лёгкий сглаз','две свечи — порча средней пушистости','три свечи — проклятие высшего, но доброго разряда'];
+const PWN=['','лёгкий сглаз','порчу средней пушистости','проклятие высшего, но доброго разряда'];
+const SAMPLES=[{no:40,ts:Date.now()-86400000*3,fn:'Аркадий',ln:'Бездельников',why:'съел мой йогурт',curses:[C[1].t,C[18].t],power:2,dur:'week',lifted:false,sample:true},{no:41,ts:Date.now()-86400000*9,fn:'Сосед',ln:'с перфоратором',why:'сверлит в 8 утра по субботам',curses:[C[6].t,C[7].t,C[23].t],power:3,dur:'forever',lifted:true,sample:true}];
+
+const d0=ls.get('proklinator.draft',{});
+const st={sel:new Set((d0.sel||[]).filter(id=>BY[id])),power:d0.power||2,dur:d0.dur||'sorry',cat:'all',q:''};
+let log=ls.get('proklinator.log',[]);
+const fn=$('#fn'),ln=$('#ln'),why=$('#why'),anon=$('#anon');
+fn.value=d0.fn||'';ln.value=d0.ln||'';why.value=d0.why||'';anon.checked=!!d0.anon;
+const saveDraft=()=>ls.set('proklinator.draft',{sel:[...st.sel],power:st.power,dur:st.dur,fn:fn.value,ln:ln.value,why:why.value,anon:anon.checked});
+
+/* toast */
+let tt;const toast=(msg,btn,fnc)=>{$('#toastT').textContent=msg;const b=$('#toastB');b.textContent=btn||'';b.onclick=fnc?()=>{fnc();$('#toast').classList.remove('show')}:null;$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),btn?5200:3200)};
+
+/* catalog */
+$('#tabs').innerHTML=CATS.map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k==='all'}">${n}</button>`).join('');
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;st.cat=b.dataset.k;$('#tabs').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));renderGrid()});
+$('#q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();renderGrid()});
+function renderGrid(){
+const list=ALL().filter(c=>(st.cat==='all'||c.cat===st.cat)&&(!st.q||c.t.toLowerCase().includes(st.q)));
+$('#grid').innerHTML=list.map(c=>{const on=st.sel.has(c.id);const b=`<button type="button" class="card${on?' on':''}" data-id="${esc(c.id)}" data-cat="${c.cat}" aria-pressed="${on}"><span class="g" aria-hidden="true">${G[c.cat]}</span><span class="lv" data-l="${+c.lvl}"><i></i><i></i><i></i>${c.cat==='own'?'своё · ':''}${LV[c.lvl]||''}</span><span class="t">${esc(c.t)}</span><span class="seal" aria-hidden="true">✦</span></button>`;return c.cat==='own'?`<div class="cw">${b}<button type="button" class="del" data-del="${esc(c.id)}" aria-label="Стереть своё проклятие">×</button></div>`:b}).join('')||(st.cat==='own'&&!st.q?'<p class="empty">Своих пока нет. Напиши первое — поле выше.</p>':'<p class="empty">Такого в каталоге нет. Значит, пора написать своё.</p>');
+}
+$('#grid').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){delOwn(d.dataset.del);return}const b=e.target.closest('.card');if(!b)return;toggle(b.dataset.id);b.classList.toggle('on',st.sel.has(b.dataset.id));b.setAttribute('aria-pressed',st.sel.has(b.dataset.id))});
+function toggle(id,force){const on=force??!st.sel.has(id);on?st.sel.add(id):st.sel.delete(id);on?chime():drop();sync()}
+let ownL=3;
+$('#ownL').innerHTML=[1,2,3].map(n=>`<button type="button" class="chip" role="radio" data-ol="${n}">${LV[n]}</button>`).join('');
+const upOwnL=()=>$('#ownL').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-checked',+b.dataset.ol===ownL));upOwnL();
+$('#ownL').addEventListener('click',e=>{const b=e.target.closest('[data-ol]');if(!b)return;ownL=+b.dataset.ol;upOwnL()});
+$('#ownT').addEventListener('input',()=>{if($('#ownT').value.trim().length>=4)$('#eOwn').textContent=''});
+$('#own').addEventListener('submit',e=>{e.preventDefault();let t=$('#ownT').value.trim().replace(/\s+/g,' ');
+if(t.length<4){$('#eOwn').textContent='Слишком коротко. Тьма любит подробности.';$('#ownT').focus();return}
+t=t[0].toUpperCase()+t.slice(1);const c={id:'u'+Date.now(),cat:'own',lvl:ownL,t};
+OWN.unshift(c);ls.set('proklinator.own',OWN);rebuild();st.sel.add(c.id);$('#ownT').value='';$('#eOwn').textContent='';renderGrid();sync();chime();
+const el=$(`.card[data-id="${c.id}"]`);if(el){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),700)}
+toast('Записала. Уже в свитке.')});
+function delOwn(id){const i=OWN.findIndex(c=>c.id===id);if(i<0)return;const [g]=OWN.splice(i,1),was=st.sel.delete(id);ls.set('proklinator.own',OWN);rebuild();renderGrid();sync();
+toast('Своё проклятие стёрто.','Вернуть',()=>{OWN.splice(i,0,g);if(was)st.sel.add(id);ls.set('proklinator.own',OWN);rebuild();renderGrid();sync()})}
+$('#rnd').addEventListener('click',()=>{const pool=C.filter(c=>!st.sel.has(c.id));if(!pool.length){toast('Ты уже выбрала всё. Тьма впечатлена.');return}
+const n=Math.min(pool.length,1+Math.floor(Math.random()*2)),got=[];for(let i=0;i<n;i++){const k=Math.floor(Math.random()*pool.length);got.push(pool.splice(k,1)[0])}
+got.forEach(c=>st.sel.add(c.id));st.cat='all';st.q='';$('#q').value='';$('#tabs').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='all'));renderGrid();sync();
+got.forEach(c=>{const el=$(`.card[data-id="${c.id}"]`);if(el){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),700)}});
+toast('Тьма выбрала за тебя: '+got.map(c=>'«'+c.t.replace(/^Пусть /,'')+'»').join(', '))});
+
+/* form controls */
+$('#whyChips').innerHTML=WHY.map(w=>`<button type="button" class="chip" data-w="${esc(w)}">${esc(w)}</button>`).join('');
+$('#whyChips').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;why.value=b.dataset.w;sync()});
+const candle=`<svg viewBox="0 0 22 50"><path class="fl" d="M11 2c4 6 5 9 5 12a5 5 0 0 1-10 0c0-3 1-6 5-12z"/><rect x="10.3" y="18" width="1.4" height="5" fill="#2a2033"/><rect x="4" y="22" width="14" height="27" rx="2" fill="#e8dfca"/><path d="M4 26c3 0 3 4 6 4s3-4 8-4" fill="#d3c7ad"/></svg>`;
+$('#power').innerHTML=[1,2,3].map(n=>`<button type="button" class="cn" role="radio" data-p="${n}" aria-label="${n} ${n===1?'свеча':'свечи'}">${candle}</button>`).join('');
+$('#power').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;st.power=+b.dataset.p;sync()});
+$('#dur').innerHTML=DUR.map(([k,n])=>`<button type="button" class="chip" role="radio" data-d="${k}">${n}</button>`).join('');
+$('#dur').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;st.dur=b.dataset.d;sync()});
+$('#picked').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;toggle(b.dataset.x,false);renderGrid()});
+[fn,ln,why].forEach(i=>i.addEventListener('input',()=>{if(i===fn&&fn.value.trim())$('#eFn').textContent='';sync()}));
+anon.addEventListener('change',sync);
+fn.addEventListener('blur',()=>{});
+
+const fullName=(a,b)=>[a,b].map(s=>s.trim()).filter(Boolean).join(' ');
+const nextNo=()=>Math.max(41,...log.map(x=>x.no))+1;
+const pad=n=>String(n).padStart(4,'0');
+const today=()=>new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+
+function sync(){
+const n=st.sel.size;$('#navCnt').textContent=n;
+$('#picked').innerHTML=n?[...st.sel].map(id=>`<span class="pk">${esc(BY[id].t)}<button type="button" data-x="${id}" aria-label="Убрать">×</button></span>`).join(''):'<span class="zero">Пока пусто — загляни в <a href="#catalog">каталог</a> и отметь пару пакостей.</span>';
+if(n)$('#eCur').textContent='';
+$('#power').querySelectorAll('.cn').forEach(b=>{const p=+b.dataset.p;b.classList.toggle('lit',p<=st.power);b.setAttribute('aria-checked',p===st.power)});
+$('#pwT').textContent=PW[st.power];
+$('#dur').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-checked',b.dataset.d===st.dur));
+/* paper */
+const nm=fullName(fn.value,ln.value);
+$('#pNo').textContent=pad(nextNo());$('#pDate').textContent=today();
+$('#pT').textContent=['','Сглаз','Порча','Проклятие'][st.power];
+const who=$('#pWho');who.textContent=nm?`Налагается на: ${nm}`:'Налагается на: имя пока не вписано';who.classList.toggle('ph',!nm);
+const w=$('#pWhy');w.textContent=why.value.trim()?`За то, что ${why.value.trim()}.`:'Причина: тьма ждёт объяснений.';w.classList.toggle('ph',!why.value.trim());
+$('#pList').innerHTML=n?[...st.sel].map(id=>`<li>${esc(BY[id].t)}</li>`).join(''):'<li class="ph">проклятия ещё не выбраны</li>';
+$('#pDur').textContent=`Срок действия: ${DURT[st.dur]}. Сила: ${PW[st.power]}.`;
+$('#pSig').textContent=anon.checked?'— без подписи. Тьма не раскрывает имён.':'— твоя ведьма. Печать приложена.';
+const p=$('#paper');p.classList.remove('ink');void p.offsetWidth;p.classList.add('ink');
+upPill();saveDraft();
+}
+
+/* pill */
+let ritVis=false;
+function upPill(){const n=st.sel.size;$('#pillT').textContent=`Выбрано: ${n}`;$('#pill').classList.toggle('show',n>0&&!ritVis&&$('#ov').hidden)}
+const pio=new IntersectionObserver(es=>{ritVis=es[0].isIntersecting;upPill()},{threshold:.1});pio.observe($('#ritual'));
+
+/* submit */
+$('#form').addEventListener('submit',e=>{e.preventDefault();
+let bad=null;
+if(!fn.value.trim()){$('#eFn').textContent='Впиши имя — ворону нужно знать, куда лететь.';bad=bad||fn}
+if(!st.sel.size){$('#eCur').textContent='Выбери хотя бы одно проклятие в каталоге.';bad=bad||$('#pickBox')}
+if(bad){bad.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});bad.classList.remove('shake');void bad.offsetWidth;bad.classList.add('shake');if(bad===fn)fn.focus();return}
+const en={no:nextNo(),ts:Date.now(),fn:fn.value.trim(),ln:ln.value.trim(),why:why.value.trim(),curses:[...st.sel].map(id=>BY[id].t),power:st.power,dur:st.dur,anon:anon.checked,lifted:false};
+ritual(en)});
+
+/* ritual overlay */
+const ov=$('#ov');
+const star=[...Array(5)].map((_,i)=>{const a=(-90+i*144)*Math.PI/180;return (134*Math.cos(a)).toFixed(1)+','+(134*Math.sin(a)).toFixed(1)}).join(' ');
+$('#star').setAttribute('points',star);
+$('#cands').innerHTML=[...Array(5)].map((_,i)=>{const a=(-90+i*72)*Math.PI/180,x=(190*Math.cos(a)).toFixed(1),y=(190*Math.sin(a)).toFixed(1);return `<g class="cd" transform="translate(${x} ${y})"><circle class="hl" r="26"/><rect x="-6" y="-2" width="12" height="22" rx="2" fill="#e8dfca"/><path class="fl" d="M0-18c4 6 5 9 5 11a5 5 0 0 1-10 0c0-2 1-5 5-11z"/></g>`}).join('');
+ov.querySelectorAll('.dr').forEach(el=>{let L=1000;try{L=Math.ceil(el.getTotalLength())}catch(e){}el.style.setProperty('--L',L)});
+let T=[],cur=null;
+const later=(f,ms)=>T.push(setTimeout(f,ms));
+const setPhase=t=>{const p=$('#phase');p.textContent=t;p.style.animation='none';void p.offsetWidth;p.style.animation=''};
+function ritual(en){
+cur=en;T.forEach(clearTimeout);T=[];
+ov.className='ov';ov.hidden=false;document.body.style.overflow='hidden';$('#res').hidden=true;upPill();
+ov.querySelectorAll('.cd').forEach(c=>c.classList.remove('lit'));
+const nm=fullName(en.fn,en.ln).toUpperCase()+'  ✦  ';
+$('#ringTxt').textContent=nm.repeat(Math.max(1,Math.floor(96/nm.length)));
+const pi=$('#progI');pi.style.transition='none';pi.style.width='0';
+if(reduce){finish();return}
+const step=[0,1000,1250,1500][en.power];
+requestAnimationFrame(()=>requestAnimationFrame(()=>{pi.style.transition=`width ${step*5}ms linear`;pi.style.width='100%'}));
+setPhase('зажигаю свечи…');
+ov.querySelectorAll('.cd').forEach((c,i)=>later(()=>{c.classList.add('lit');crackle()},i*step/6));
+later(()=>{setPhase('черчу круг. не дыши.');ov.classList.add('draw');hum()},step);
+later(()=>{setPhase('вплетаю имя. теперь оно моё.');ov.classList.add('runes')},step*2);
+later(()=>setPhase(en.why?`шепчу причину: «${en.why}»`:'причину не назвали. так даже страшнее.'),step*3);
+later(()=>{setPhase('отпускаю ворона. лети.');ov.classList.add('fly');whoosh()},step*4);
+later(finish,step*5);
+setTimeout(()=>$('#skip').focus(),50);
+}
+function finish(){
+if(!cur||cur.saved)return;T.forEach(clearTimeout);T=[];
+cur.saved=true;const en=cur;delete en.saved;
+ov.querySelectorAll('.cd').forEach(c=>c.classList.add('lit'));ov.classList.add('draw','runes','done');
+log.unshift({...en});ls.set('proklinator.log',log);cur=en;cur.saved=true;
+const nm=fullName(en.fn,en.ln);const mins=2+Math.floor(Math.random()*6);
+$('#resNo').textContent=`свиток № ${pad(en.no)} · ${today()}`;
+type($('#resT'),`${nm} получает ${PWN[en.power]}: ${en.curses.length} ${plural(en.curses.length,'пакость','пакости','пакостей')}, срок — ${DURT[en.dur]}. Ворон долетит примерно за ${mins} ${plural(mins,'минуту','минуты','минут')}. ${SASS[Math.floor(Math.random()*SASS.length)]}`);bell();
+$('#lift').textContent='Пожалеть и снять';$('#lift').disabled=false;
+$('#res').hidden=false;setTimeout(()=>$('#ovT').focus(),60);
+/* reset form */
+st.sel.clear();fn.value='';ln.value='';why.value='';renderGrid();sync();renderArch();stats();
+}
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+function closeOv(){if(!$('#res').hidden||!cur){ov.hidden=true;ov.className='ov';document.body.style.overflow='';upPill()}}
+$('#skip').addEventListener('click',finish);
+$('#cls').addEventListener('click',closeOv);
+$('#again').addEventListener('click',()=>{closeOv();$('#catalog').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+$('#lift').addEventListener('click',()=>{const x=log.find(l=>l.no===cur.no);if(x){x.lifted=true;ls.set('proklinator.log',log);renderArch();stats()}$('#lift').textContent='Порча снята';$('#lift').disabled=true;toast('Порча снята. Сегодня я великодушна.')});
+$('#copy').addEventListener('click',async()=>{const en=cur;const txt=`ПРОКЛИНАТОР · свиток № ${pad(en.no)} · ${today()}\n\nНалагается ${PWN[en.power]} на: ${fullName(en.fn,en.ln)}\n${en.why?'За то, что '+en.why+'.\n':''}\n${en.curses.map(c=>'✦ '+c).join('\n')}\n\nСрок действия: ${DURT[en.dur]}.\n${en.anon?'Без подписи.':'— твоя ведьма. Печать приложена.'}\nСнимается искренним извинением и шоколадкой.`;
+try{await navigator.clipboard.writeText(txt);toast('Свиток скопирован — можно отправить жертве.')}catch(e){toast('Браузер не дал скопировать. Попробуй ещё раз.')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden){if($('#res').hidden)finish();else closeOv()}});
+
+/* archive */
+const fmt=ts=>new Date(ts).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+function renderArch(){
+const rows=log.length?log:SAMPLES;
+$('#alist').innerHTML=rows.map(x=>`<li class="it${x.lifted?' off':''}${x.sample?' sample':''}"><div class="no">№${pad(x.no)}<small>${esc(fmt(x.ts))}</small></div><div><b>${esc(fullName(x.fn,x.ln))}</b>${x.why?`<span class="w">за то, что ${esc(x.why)}</span>`:''}<span class="m">${x.curses.length} ${plural(x.curses.length,'пакость','пакости','пакостей')} · ${x.power} ${plural(x.power,'свеча','свечи','свечей')} · ${esc(DURT[x.dur]||'')}</span></div><span class="st">${x.lifted?'снята':'действует'}</span>${x.sample?'<span></span>':`<div class="ac"><button type="button" data-a="lift" data-n="${x.no}">${x.lifted?'наслать снова':'снять'}</button><button type="button" class="x" data-a="del" data-n="${x.no}" aria-label="Удалить из архива">×</button></div>`}</li>`).join('');
+$('#aNote').textContent=log.length?`В архиве: ${log.length}. Действуют: ${log.filter(x=>!x.lifted).length}.`:'Это примеры — после первого ритуала здесь появится твой архив.';
+$('#clr').hidden=!log.length;
+}
+$('#alist').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const no=+b.dataset.n,i=log.findIndex(x=>x.no===no);if(i<0)return;
+if(b.dataset.a==='lift'){log[i].lifted=!log[i].lifted;toast(log[i].lifted?'Порча снята.':'Порча снова в силе. Ворон развернулся.')}
+else{const [gone]=log.splice(i,1);toast(`Свиток №${pad(no)} сожжён.`,'Вернуть',()=>{log.splice(i,0,gone);ls.set('proklinator.log',log);renderArch();stats();sync()})}
+ls.set('proklinator.log',log);renderArch();stats();sync()});
+let armed=0;
+$('#clr').addEventListener('click',()=>{const b=$('#clr');if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='Очистить архив'},3000);b.textContent='Точно? Нажми ещё раз';return}
+clearTimeout(armed);armed=0;b.textContent='Очистить архив';const old=log;log=[];ls.set('proklinator.log',log);renderArch();stats();sync();toast('Архив очищен.','Вернуть',()=>{log=old;ls.set('proklinator.log',log);renderArch();stats();sync()})});
+
+/* stats */
+const shown={};
+function count(id,to){const el=$('#'+id),from=shown[id]||0;shown[id]=to;if(reduce||from===to){el.textContent=to.toLocaleString('ru-RU');return}
+const t0=performance.now(),d=1100;const f=t=>{const k=Math.min(1,(t-t0)/d),v=Math.round(from+(to-from)*(1-(1-k)**3));el.textContent=v.toLocaleString('ru-RU');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function stats(){const n=log.length,c=log.reduce((a,x)=>a+x.curses.length,0);count('s1',1307+n);count('s2',4821+c*3);count('s3',12940+c*7);count('s4',log.filter(x=>!x.lifted).length)}
+
+/* hero decorations */
+let sh='';for(let i=0;i<80;i++){const x=Math.random()*1440,y=Math.random()*470,r=(Math.random()*1.3+.4).toFixed(2);sh+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}" fill="#efe6ff" opacity="${(.3+Math.random()*.6).toFixed(2)}"${i%3?'':` class="tw" style="animation-delay:-${(Math.random()*3).toFixed(1)}s"`}/>`}
+$('#stars').innerHTML=sh;
+let fs='<rect x="430" y="752" width="620" height="4"/><rect x="430" y="772" width="620" height="4"/>';for(let x=436;x<1050;x+=22)fs+=`<path d="M${x} 800V748l4-12 4 12V800Z"/>`;$('#fence').innerHTML=fs;
+let wb='';const sp=[];for(let a=90;a<=180;a+=11.25){const r=a*Math.PI/180;sp.push([300+300*Math.cos(r),300*Math.sin(r)]);wb+=`<line x1="300" y1="0" x2="${(300+300*Math.cos(r)).toFixed(1)}" y2="${(300*Math.sin(r)).toFixed(1)}"/>`}
+for(let k=1;k<=9;k++){const f=k/10;let d='';sp.forEach((p,i)=>{const x=300+(p[0]-300)*f,y=p[1]*f;if(!i){d+=`M${x.toFixed(1)} ${y.toFixed(1)}`;return}const q=sp[i-1],mx=300+((q[0]+p[0])/2-300)*f*.9,my=((q[1]+p[1])/2)*f*.9;d+=`Q${mx.toFixed(1)} ${my.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`});wb+=`<path d="${d}"/>`}
+$('#web').innerHTML=`<g fill="none" stroke="#d8cff0" stroke-width=".7">${wb}</g>`;
+
+/* embers */
+const cv=$('#emb'),cx=cv.getContext('2d');let W=0,H=0,P=[],heroOn=true;
+const size=()=>{const r=cv.getBoundingClientRect(),dp=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0)};
+size();const cro=new ResizeObserver(size);cro.observe(cv);
+const np=init=>({x:Math.random()*W,y:init?Math.random()*H:H+10,v:.25+Math.random()*.6,r:.6+Math.random()*1.8,s:Math.random()*6,a:.25+Math.random()*.5,c:Math.random()<.6?'244,184,96':'184,161,255'});
+for(let i=0;i<50;i++)P.push(np(true));
+const tick=()=>{if(heroOn){cx.clearRect(0,0,W,H);P.forEach((p,i)=>{p.y-=p.v;p.x+=Math.sin(p.y/50+p.s)*.35;if(p.y<-10)P[i]=np(false);cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fillStyle=`rgba(${p.c},${p.a*(.6+.4*Math.sin(p.y/30+p.s))})`;cx.fill()})}requestAnimationFrame(tick)};
+if(!reduce)requestAnimationFrame(tick);
+const hio=new IntersectionObserver(es=>{heroOn=es[0].isIntersecting});hio.observe(cv);
+
+/* cursor glow */
+const gc=$('#glowc');addEventListener('pointermove',e=>{gc.style.transform=`translate(${e.clientX}px,${e.clientY}px)`},{passive:true});
+
+/* scroll as PNG — only outside a sandboxed frame, where downloads work */
+let framed=true;try{framed=window.self!==window.top}catch(e){}
+$('#dl').hidden=framed;
+function wrapTxt(x,t,X,y,w,lh){const ws=t.split(' ');let l='';for(const s of ws){const tr=l?l+' '+s:s;if(x.measureText(tr).width>w&&l){x.fillText(l,X,y);y+=lh;l=s}else l=tr}if(l){x.fillText(l,X,y);y+=lh}return y}
+$('#dl').addEventListener('click',async()=>{const en=cur;if(!en)return;try{await document.fonts.ready}catch(e){}
+const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d0720');g.addColorStop(1,'#3a2568');x.fillStyle=g;x.fillRect(0,0,W,H);
+for(let i=0;i<90;i++){x.fillStyle=`rgba(239,230,255,${.2+Math.random()*.6})`;x.beginPath();x.arc(Math.random()*W,Math.random()*H*.5,Math.random()*1.6+.4,0,6.283);x.fill()}
+x.fillStyle='rgba(217,203,255,.15)';x.beginPath();x.arc(880,170,150,0,6.283);x.fill();x.fillStyle='#efe6d2';x.beginPath();x.arc(880,170,62,0,6.283);x.fill();
+x.save();x.translate(W/2,H/2+40);x.rotate(.012);x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=50;x.shadowOffsetY=20;
+const pw=840,ph=1060,L=-pw/2,T=-ph/2;x.fillStyle='#e8dfca';x.beginPath();x.moveTo(L,T+12);
+for(let i=1;i<=24;i++)x.lineTo(L+pw*i/24,T+(i%2?0:14));for(let i=1;i<=24;i++)x.lineTo(L+pw-pw*i/24,T+ph-(i%2?0:14));x.closePath();x.fill();x.shadowColor='transparent';
+x.fillStyle='#6b5d70';x.font='italic 400 24px Montserrat,sans-serif';x.fillText(`свиток № ${pad(en.no)} · ${today()}`,L+60,T+90);
+x.fillStyle='#1d1524';x.font='900 80px Montserrat,sans-serif';x.fillText(['','СГЛАЗ','ПОРЧА','ПРОКЛЯТИЕ'][en.power],L+56,T+190);
+x.fillStyle='#2a2033';x.font='700 32px Montserrat,sans-serif';let y=wrapTxt(x,'Налагается на: '+fullName(en.fn,en.ln),L+60,T+260,pw-120,42);
+x.font='400 27px Montserrat,sans-serif';if(en.why)y=wrapTxt(x,`За то, что ${en.why}.`,L+60,y+10,pw-120,38);y+=14;
+x.font='500 27px Montserrat,sans-serif';for(const t of en.curses.slice(0,9)){x.fillStyle='#8e1d33';x.fillText('✦',L+60,y+2);x.fillStyle='#2a2033';y=wrapTxt(x,t,L+100,y,pw-160,36)+12}
+if(en.curses.length>9){x.font='italic 400 24px Montserrat,sans-serif';x.fillText(`…и ещё ${en.curses.length-9}`,L+100,y);y+=40}
+x.font='400 24px Montserrat,sans-serif';x.fillStyle='#2a2033';y=wrapTxt(x,`Срок действия: ${DURT[en.dur]}.`,L+60,Math.max(y+10,T+ph-200),pw-300,34);
+x.font='italic 400 24px Montserrat,sans-serif';x.fillText(en.anon?'— без подписи.':'— твоя ведьма. Печать приложена.',L+60,T+ph-90);
+const sg=x.createRadialGradient(L+pw-120,T+ph-130,10,L+pw-110,T+ph-120,70);sg.addColorStop(0,'#c23a52');sg.addColorStop(1,'#7d1428');x.fillStyle=sg;x.beginPath();x.arc(L+pw-110,T+ph-120,68,0,6.283);x.fill();
+x.fillStyle='#ffd9df';x.font='900 46px Montserrat,sans-serif';x.textAlign='center';x.fillText('П',L+pw-110,T+ph-104);x.restore();
+x.fillStyle='rgba(236,229,216,.6)';x.font='italic 400 22px Montserrat,sans-serif';x.textAlign='center';x.fillText('проклинатор · доставлено вороном',W/2,H-36);
+try{const a=document.createElement('a');a.download=`svitok-${pad(en.no)}.png`;a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();toast('Свиток сохранён. Отправь жертве.')}catch(e){toast('Не получилось сохранить картинку.')}});
+
+/* sound toggle */
+$('#snd').addEventListener('click',()=>{snd=!snd;const b=$('#snd');b.setAttribute('aria-pressed',snd);b.textContent=snd?'♪ звук вкл':'♪ звук';try{snd&&ac().resume()}catch(e){}ambient(snd);if(snd)setTimeout(chime,300)});
+
+/* whispers in the hero */
+const WH=['добро пожаловать во тьму','кто-то опять тебя бесит?','свечи уже горят','я не осуждаю. я записываю','месть подаётся с доставкой вороном','ты пришла по адресу','обиды не забываются. они оформляются'];
+const wh=$('#whisper');wh.classList.add('whp');let wi=0;
+if(!reduce)setInterval(()=>{wh.classList.add('out');setTimeout(()=>{wi=(wi+1)%WH.length;wh.textContent=WH[wi];wh.classList.remove('out')},500)},4800);
+
+/* the tab notices when you leave */
+const TT=document.title;document.addEventListener('visibilitychange',()=>{document.title=document.hidden?'Вернись. Я всё вижу.':TT});
+
+/* one idle whisper */
+let idle=0,idleDone=false;const poke=()=>{clearTimeout(idle);if(idleDone)return;idle=setTimeout(()=>{if($('#ov').hidden){idleDone=true;toast('Долго думаешь. Он бы на твоём месте не думал.')}},45000)};
+['pointerdown','keydown','scroll'].forEach(ev=>addEventListener(ev,poke,{passive:true}));poke();
+
+try{console.log('%cВижу, ты читаешь код. Это тоже записано.','color:#b8a1ff;font:600 14px Montserrat,sans-serif')}catch(e){}
+
+renderGrid();sync();renderArch();stats();
+}
+</script>
+</body>
+</html>
